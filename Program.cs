@@ -56,4 +56,60 @@ class Program
             }
         }
     }
+
+    // Fase 2: Menú y lectura de datos
+
+    static void MostrarMenuPrincipal()
+    {
+        Console.WriteLine("");
+        Console.WriteLine("===================================");
+        Console.WriteLine("   ROAD RESCUE - MENÚ PRINCIPAL");
+        Console.WriteLine("===================================");
+        Console.WriteLine("1. Nueva asistencia");
+        Console.WriteLine("2. Resumen de la sesión");
+        Console.WriteLine("3. Historial");
+        Console.WriteLine("4. Informe de actividad");
+        Console.WriteLine("0. Salir");
+    }
+
+    static int LeerOpcion(string mensaje, int min, int max)
+    {
+        int opcion = 0;
+        bool valida = false;
+
+        while (valida == false)
+        {
+            Console.Write(mensaje);
+            string entrada = Console.ReadLine()!;
+
+            if (int.TryParse(entrada, out opcion) && opcion >= min && opcion <= max)
+            {
+                valida = true;
+            }
+            else
+            {
+                Console.WriteLine($"Opción no válida. Introduce un número entre {min} y {max}.");
+            }
+        }
+
+        return opcion;
+    }
+
+    static string LeerTextoObligatorio(string mensaje)
+    {
+        string texto = "";
+
+        while (texto == "")
+        {
+            Console.Write(mensaje);
+            texto = Console.ReadLine()!.Trim();
+
+            if (texto == "")
+            {
+                Console.WriteLine("Error: este dato no puede estar vacío.");
+            }
+        }
+
+        return texto;
+    }
 }
