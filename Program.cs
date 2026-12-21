@@ -112,4 +112,43 @@ class Program
 
         return texto;
     }
+
+    // Fase 3: Registro de una nueva asistencia
+
+    static void RegistrarAsistencia(string[] nombresServicios, double[] preciosServicios,
+        string[] nombresModalidades, double[] recargosModalidades, Dictionary<string, double> catalogoExtras,
+        Dictionary<int, string> tickets, List<int> historialNumeros, List<string> historialClientes,
+        List<double> historialTotales, int[,] actividad)
+    {
+        string cliente = LeerTextoObligatorio("Introduce el nombre del cliente: ");
+        int servicio = SeleccionarServicio(nombresServicios, preciosServicios);
+        List<string> extras = GestionarExtras(catalogoExtras, preciosServicios[servicio]);
+        int modalidad = SeleccionarModalidad(nombresModalidades, recargosModalidades);
+
+        double recargo;
+        double subtotal;
+        double descuento;
+        double totalFinal = CalcularTotal(preciosServicios[servicio], recargosModalidades[modalidad],
+            extras, catalogoExtras, out recargo, out subtotal, out descuento);
+
+        int confirmar = LeerOpcion("¿Confirmar la operación? (1 = Sí, 0 = No): ", 0, 1);
+        if (confirmar == 0)
+        {
+            Console.WriteLine("Operación cancelada. No se ha guardado nada.");
+            return;
+        }
+
+        double entregado = CobrarOperacion(totalFinal);
+
+        int numero = historialNumeros.Count + 1;
+        string ticket = GenerarJustificante(numero, cliente, nombresServicios[servicio], preciosServicios[servicio],
+            nombresModalidades[modalidad], recargo, extras, catalogoExtras, subtotal, descuento, totalFinal, entregado);
+        Console.WriteLine(ticket);
+
+        historialNumeros.Add(numero);
+        historialClientes.Add(cliente);
+        historialTotales.Add(totalFinal);
+        tickets.Add(numero, ticket);
+        actividad[servicio, modalidad]++;
+    }
 }
