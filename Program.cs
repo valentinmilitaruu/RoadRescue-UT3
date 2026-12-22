@@ -151,4 +151,37 @@ class Program
         tickets.Add(numero, ticket);
         actividad[servicio, modalidad]++;
     }
+
+    // Fase 4: Selección de servicio y horario
+
+    static int SeleccionarServicio(string[] nombres, double[] precios)
+    {
+        Console.WriteLine("");
+        Console.WriteLine("--- SERVICIOS PRINCIPALES ---");
+        for (int i = 0; i < nombres.Length; i++)
+        {
+            Console.WriteLine($"{i + 1}. {nombres[i]} ({precios[i].ToString("F2")} €)");
+        }
+
+        return LeerOpcion($"Selecciona el servicio (1-{nombres.Length}): ", 1, nombres.Length) - 1;
+    }
+
+    static int SeleccionarModalidad(string[] nombres, double[] recargos)
+    {
+        Console.WriteLine("");
+        Console.WriteLine("--- HORARIO DE ATENCIÓN ---");
+        for (int i = 0; i < nombres.Length; i++)
+        {
+            if (recargos[i] == 0)
+            {
+                Console.WriteLine($"{i + 1}. {nombres[i]} (Sin recargo)");
+            }
+            else
+            {
+                Console.WriteLine($"{i + 1}. {nombres[i]} (+{recargos[i] * 100}% sobre el servicio principal)");
+            }
+        }
+
+        return LeerOpcion($"Selecciona el horario (1-{nombres.Length}): ", 1, nombres.Length) - 1;
+    }
 }
