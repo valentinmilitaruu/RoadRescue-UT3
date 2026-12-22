@@ -184,4 +184,108 @@ class Program
 
         return LeerOpcion($"Selecciona el horario (1-{nombres.Length}): ", 1, nombres.Length) - 1;
     }
+
+    // Fase 5: Gestión de extras
+
+    static List<string> GestionarExtras(Dictionary<string, double> catalogo, double precioServicio)
+    {
+        List<string> seleccionados = new List<string>();
+        bool terminar = false;
+
+        while (terminar == false)
+        {
+            Console.WriteLine("");
+            Console.WriteLine("--- EXTRAS ---");
+            Console.WriteLine("1. Añadir extra");
+            Console.WriteLine("2. Quitar extra");
+            Console.WriteLine("0. Terminar");
+            int opcion = LeerOpcion("Elige una opción (0-2): ", 0, 2);
+
+            if (opcion == 0)
+            {
+                terminar = true;
+            }
+            else if (opcion == 1)
+            {
+                AnadirExtra(catalogo, seleccionados, precioServicio);
+            }
+            else
+            {
+                QuitarExtra(catalogo, seleccionados, precioServicio);
+            }
+        }
+
+        return seleccionados;
+    }
+
+    static void AnadirExtra(Dictionary<string, double> catalogo, List<string> seleccionados, double precioServicio)
+    {
+        List<string> nombres = new List<string>();
+
+        Console.WriteLine("");
+        foreach (KeyValuePair<string, double> extra in catalogo)
+        {
+            nombres.Add(extra.Key);
+            Console.WriteLine($"{nombres.Count}. {extra.Key} (+{extra.Value.ToString("F2")} €)");
+        }
+        Console.WriteLine("0. Volver");
+
+        int opcion = LeerOpcion($"Extra a añadir (0-{nombres.Count}): ", 0, nombres.Count);
+        if (opcion > 0)
+        {
+            string elegido = nombres[opcion - 1];
+
+            if (seleccionados.Contains(elegido))
+            {
+                Console.WriteLine("Aviso: ya has añadido este extra. No se cobrará doble.");
+            }
+            else
+            {
+                seleccionados.Add(elegido);
+                Console.WriteLine($"Extra añadido: {elegido}");
+                MostrarEstadoExtras(catalogo, seleccionados, precioServicio);
+            }
+        }
+    }
+
+    static void QuitarExtra(Dictionary<string, double> catalogo, List<string> seleccionados, double precioServicio)
+    {
+        if (seleccionados.Count == 0)
+        {
+            Console.WriteLine("Aviso: no hay extras para quitar.");
+            return;
+        }
+
+        Console.WriteLine("");
+        for (int i = 0; i < seleccionados.Count; i++)
+        {
+            Console.WriteLine($"{i + 1}. {seleccionados[i]}");
+        }
+        Console.WriteLine("0. Volver");
+
+        int opcion = LeerOpcion($"Extra a quitar (0-{seleccionados.Count}): ", 0, seleccionados.Count);
+        if (opcion > 0)
+        {
+            Console.WriteLine($"Extra quitado: {seleccionados[opcion - 1]}");
+            seleccionados.RemoveAt(opcion - 1);
+            MostrarEstadoExtras(catalogo, seleccionados, precioServicio);
+        }
+    }
+
+    static void MostrarEstadoExtras(Dictionary<string, double> catalogo, List<string> seleccionados, double precioServicio)
+    {
+        double provisional = precioServicio + SumarExtras(seleccionados, catalogo);
+        Console.WriteLine($"Extras seleccionados: {seleccionados.Count}");
+        Console.WriteLine($"Total provisional (servicio + extras): {provisional.ToString("F2")} €");
+    }
+
+    static double SumarExtras(List<string> extras, Dictionary<string, double> catalogo)
+    {
+        double suma = 0;
+        foreach (string extra in extras)
+        {
+            suma += catalogo[extra];
+        }
+        return suma;
+    }
 }
