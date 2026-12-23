@@ -288,4 +288,65 @@ class Program
         }
         return suma;
     }
+
+    // Fase 6: Cálculo del total y cobro
+
+    static double CalcularTotal(double precioServicio, double porcentajeRecargo, List<string> extras,
+        Dictionary<string, double> catalogo, out double recargo, out double subtotal, out double descuento)
+    {
+        double precioExtras = SumarExtras(extras, catalogo);
+
+        recargo = precioServicio * porcentajeRecargo;
+        subtotal = precioServicio + precioExtras + recargo;
+
+        descuento = 0;
+        if (subtotal > 100)
+        {
+            descuento = subtotal * 0.10;
+        }
+
+        double totalFinal = Math.Round(subtotal - descuento, 2);
+
+        Console.WriteLine("");
+        Console.WriteLine("--- DESGLOSE ---");
+        Console.WriteLine($"Servicio: {precioServicio.ToString("F2")} €");
+        Console.WriteLine($"Extras ({extras.Count}): {precioExtras.ToString("F2")} €");
+        Console.WriteLine($"Recargo horario: {recargo.ToString("F2")} €");
+        Console.WriteLine($"Subtotal: {subtotal.ToString("F2")} €");
+        Console.WriteLine($"Descuento: -{descuento.ToString("F2")} €");
+        Console.WriteLine($"TOTAL A COBRAR: {totalFinal.ToString("F2")} €");
+
+        return totalFinal;
+    }
+
+    static double CobrarOperacion(double totalFinal)
+    {
+        double entregado = 0;
+        bool pagado = false;
+
+        while (pagado == false)
+        {
+            Console.Write("Introduce el dinero entregado por el cliente: ");
+            string entrada = Console.ReadLine()!;
+
+            if (double.TryParse(entrada, out entregado) == false)
+            {
+                Console.WriteLine("Error: introduce una cantidad válida.");
+            }
+            else if (entregado < 0)
+            {
+                Console.WriteLine("Error: el importe no puede ser negativo.");
+            }
+            else if (entregado >= totalFinal)
+            {
+                pagado = true;
+            }
+            else
+            {
+                Console.WriteLine($"Pago insuficiente. Falta {(totalFinal - entregado).ToString("F2")} €. Introduce el importe completo.");
+            }
+        }
+
+        return entregado;
+    }
 }
