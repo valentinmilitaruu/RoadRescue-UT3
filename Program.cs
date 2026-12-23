@@ -349,4 +349,47 @@ class Program
 
         return entregado;
     }
+
+    // Fase 7: Justificante
+
+    static string GenerarJustificante(int numero, string cliente, string servicio, double precioServicio,
+        string modalidad, double recargo, List<string> extras, Dictionary<string, double> catalogo,
+        double subtotal, double descuento, double totalFinal, double entregado)
+    {
+        double cambio = entregado - totalFinal;
+
+        string ticket = "\n===================================\n";
+        ticket += "       TICKET DE ROAD RESCUE\n";
+        ticket += "===================================\n";
+        ticket += $"Nº Operación: {numero}\n";
+        ticket += $"Cliente: {cliente}\n";
+        ticket += $"Servicio: {servicio} ({precioServicio.ToString("F2")} €)\n";
+        ticket += $"Horario: {modalidad} (+{recargo.ToString("F2")} €)\n";
+
+        if (extras.Count == 0)
+        {
+            ticket += "Extras: Ninguno\n";
+        }
+        else
+        {
+            ticket += $"Extras ({extras.Count}):\n";
+            foreach (string extra in extras)
+            {
+                ticket += $" - {extra} ({catalogo[extra].ToString("F2")} €)\n";
+            }
+        }
+
+        ticket += "-----------------------------------\n";
+        ticket += $"Subtotal: {subtotal.ToString("F2")} €\n";
+        if (descuento > 0)
+        {
+            ticket += $"Descuento (10% por importe > 100 €): -{descuento.ToString("F2")} €\n";
+        }
+        ticket += $"TOTAL: {totalFinal.ToString("F2")} €\n";
+        ticket += $"Entregado: {entregado.ToString("F2")} €\n";
+        ticket += $"Cambio: {cambio.ToString("F2")} €\n";
+        ticket += "===================================";
+
+        return ticket;
+    }
 }
