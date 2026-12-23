@@ -392,4 +392,123 @@ class Program
 
         return ticket;
     }
+
+    // Fase 8: Resumen, historial, informe y salida
+
+    static double SumarTotales(List<double> totales)
+    {
+        double suma = 0;
+        foreach (double total in totales)
+        {
+            suma += total;
+        }
+        return suma;
+    }
+
+    static void MostrarResumenSesion(List<string> clientes, List<double> totales)
+    {
+        Console.WriteLine("");
+        Console.WriteLine("--- RESUMEN DE LA SESIÓN ---");
+
+        if (totales.Count == 0)
+        {
+            Console.WriteLine("Aún no hay asistencias registradas en esta sesión.");
+            return;
+        }
+
+        double suma = SumarTotales(totales);
+        double media = suma / totales.Count;
+
+        int posicionMayor = 0;
+        for (int i = 1; i < totales.Count; i++)
+        {
+            if (totales[i] > totales[posicionMayor])
+            {
+                posicionMayor = i;
+            }
+        }
+
+        Console.WriteLine($"Asistencias cobradas: {totales.Count}");
+        Console.WriteLine($"Recaudación total: {suma.ToString("F2")} €");
+        Console.WriteLine($"Importe medio: {media.ToString("F2")} €");
+        Console.WriteLine($"Servicio más caro: {totales[posicionMayor].ToString("F2")} € (Cliente: {clientes[posicionMayor]})");
+    }
+
+    static void MostrarHistorial(List<int> numeros, List<string> clientes, List<double> totales,
+        Dictionary<int, string> tickets)
+    {
+        Console.WriteLine("");
+        Console.WriteLine("--- HISTORIAL ---");
+
+        if (numeros.Count == 0)
+        {
+            Console.WriteLine("Aún no hay asistencias registradas en esta sesión.");
+            return;
+        }
+
+        for (int i = 0; i < numeros.Count; i++)
+        {
+            Console.WriteLine($"Nº {numeros[i]} | {clientes[i]} | {totales[i].ToString("F2")} €");
+        }
+
+        int numero = LeerOpcion("Número de operación para ver su ticket (0 = volver): ", 0, int.MaxValue);
+        if (numero > 0)
+        {
+            if (tickets.ContainsKey(numero))
+            {
+                Console.WriteLine(tickets[numero]);
+            }
+            else
+            {
+                Console.WriteLine($"No existe ninguna operación con el número {numero}.");
+            }
+        }
+    }
+
+    static void MostrarInformeActividad(int[,] actividad, string[] servicios, string[] modalidades)
+    {
+        int totalGeneral = 0;
+
+        Console.WriteLine("");
+        Console.WriteLine("--- INFORME DE ACTIVIDAD ---");
+        Console.WriteLine($"{"Servicio",-24} {modalidades[0],-10} {modalidades[1],-20} {"Total"}");
+        Console.WriteLine("---------------------------------------------------------------");
+
+        for (int fila = 0; fila < actividad.GetLength(0); fila++)
+        {
+            int totalServicio = 0;
+            Console.Write($"{servicios[fila],-24} ");
+
+            for (int columna = 0; columna < actividad.GetLength(1); columna++)
+            {
+                Console.Write($"{actividad[fila, columna],-10} ");
+                totalServicio += actividad[fila, columna];
+            }
+
+            Console.WriteLine($"{totalServicio}");
+            totalGeneral += totalServicio;
+        }
+
+        Console.WriteLine("---------------------------------------------------------------");
+        Console.WriteLine("Totales por horario:");
+        for (int columna = 0; columna < actividad.GetLength(1); columna++)
+        {
+            int totalHorario = 0;
+            for (int fila = 0; fila < actividad.GetLength(0); fila++)
+            {
+                totalHorario += actividad[fila, columna];
+            }
+            Console.WriteLine($" - {modalidades[columna]}: {totalHorario}");
+        }
+
+        Console.WriteLine($"TOTAL GENERAL: {totalGeneral}");
+    }
+
+    static void MostrarDespedida(List<double> totales)
+    {
+        Console.WriteLine("");
+        Console.WriteLine("Cerrando sistema Road Rescue. ¡Buen turno!");
+        Console.WriteLine($"Operaciones realizadas: {totales.Count}");
+        Console.WriteLine($"Total recaudado: {SumarTotales(totales).ToString("F2")} €");
+    }
 }
